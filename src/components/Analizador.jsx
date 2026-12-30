@@ -79,11 +79,13 @@ export default function Analizador({ onAnalizar, cargando, error, apiUrl }) {
 
   function agregarAlimento() {
     if (!seleccion || !gramos || parseFloat(gramos) <= 0) return
+    const pu = seleccion.peso_unidad_g || null   // g por unidad (ej. huevo = 65 g)
     setAlimentos(prev => [...prev, {
       nombre:          seleccion.nombre,
       nombre_completo: seleccion.nombre_completo,
       grupo:           seleccion.grupo,
-      gramos:          parseFloat(gramos),
+      peso_unidad_g:   pu,
+      gramos:          pu ? parseFloat(gramos) * pu : parseFloat(gramos),
     }])
     setBusqueda(''); setGramos(''); setSeleccion(null)
     inputRef.current?.focus()
@@ -94,9 +96,12 @@ export default function Analizador({ onAnalizar, cargando, error, apiUrl }) {
   }
 
   function actualizarGramos(idx, val) {
-    setAlimentos(prev => prev.map((a, i) =>
-      i === idx ? { ...a, gramos: parseFloat(val) || a.gramos } : a
-    ))
+    setAlimentos(prev => prev.map((a, i) => {
+      if (i !== idx) return a
+      const n = parseFloat(val)
+      if (!n) return a
+      return { ...a, gramos: a.peso_unidad_g ? n * a.peso_unidad_g : n }
+    }))
   }
 
   function handleSubmit(e) {
@@ -184,14 +189,17 @@ export default function Analizador({ onAnalizar, cargando, error, apiUrl }) {
 
           {/* Gramos */}
           <div style={{ flex: 1, minWidth: 90 }}>
-            <label className="form-label">Gramos</label>
+            <label className="form-label">
+              {seleccion?.peso_unidad_g ? `Unidades (1 = ${seleccion.peso_unidad_g} g)` : 'Gramos'}
+            </label>
             <input
               id="input-gramos"
               className="form-input"
               type="number"
-              min="1"
-              max="2000"
-              placeholder="100"
+              min={seleccion?.peso_unidad_g ? '0.5' : '1'}
+              max={seleccion?.peso_unidad_g ? '30' : '2000'}
+              step={seleccion?.peso_unidad_g ? '0.5' : 'any'}
+              placeholder={seleccion?.peso_unidad_g ? '1' : '100'}
               value={gramos}
               onChange={e => setGramos(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), agregarAlimento())}
@@ -227,15 +235,18 @@ export default function Analizador({ onAnalizar, cargando, error, apiUrl }) {
                 </span>
                 <input
                   type="number"
-                  min="1"
-                  value={a.gramos}
+                  min={a.peso_unidad_g ? '0.5' : '1'}
+                  step={a.peso_unidad_g ? '0.5' : 'any'}
+                  value={a.peso_unidad_g ? Math.round(a.gramos / a.peso_unidad_g * 2) / 2 : a.gramos}
                   onChange={e => actualizarGramos(i, e.target.value)}
                   style={{
                     width: 64, textAlign: 'right', border: '1px solid var(--gris-borde)',
                     borderRadius: 6, padding: '3px 6px', fontSize: '.85rem',
                   }}
                 />
-                <span style={{ color: 'var(--gris-suave)', fontSize: '.82rem' }}>g</span>
+                <span style={{ color: 'var(--gris-suave)', fontSize: '.82rem' }}>
+                  {a.peso_unidad_g ? `u. (${Math.round(a.gramos)} g)` : 'g'}
+                </span>
                 <button type="button" onClick={() => quitarAlimento(i)}
                   style={{ background: 'none', border: 'none', color: '#ef4444',
                     cursor: 'pointer', fontSize: '1rem', padding: '0 4px' }}>
