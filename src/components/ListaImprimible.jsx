@@ -45,7 +45,7 @@ function medidaCasera(nombre, gramos) {
   if (n.includes('harina'))
     return `≈ ${Math.round(gramos / 120)} taza`
   if (n.includes('huevo'))
-    return `≈ ${Math.round(gramos / 55)} huevo${Math.round(gramos/55) > 1 ? 's' : ''}`
+    return `≈ ${Math.round(gramos / 65)} huevo${Math.round(gramos/65) > 1 ? 's' : ''}`   // huevo mediano ≈ 65 g (estimado)
   if (n.includes('queso') && gramos < 80)
     return `≈ ${Math.round(gramos / 20)} feta${Math.round(gramos/20) > 1 ? 's' : ''}`
   if (n.includes('azucar') || n.includes('azúcar'))
