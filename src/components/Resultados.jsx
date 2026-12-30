@@ -124,7 +124,10 @@ export default function Resultados({ resultado, onVerDetalle, onNuevoCalculo }) 
             {alimentos.map((al, i) => (
               <div key={i} className="alimento-fila">
                 <span className="alimento-nombre">{al.nombre}</span>
-                <span className="alimento-gramos">{formatPeso(al.gramos)}</span>
+                <span className="alimento-gramos">
+                  {formatPeso(al.gramos)}
+                  {al.unidades ? ` (≈ ${(Math.round(al.unidades * 2) / 2).toString().replace('.', ',')} ${al.nombre.toLowerCase()}${Math.round(al.unidades * 2) / 2 !== 1 ? 's' : ''})` : ''}
+                </span>
                 <span className="alimento-costo">{formatARS(al.costo_ars)}</span>
               </div>
             ))}
